@@ -1,0 +1,21 @@
+# YB远程 服务端：hbbs（ID 服务器）+ hbbr（中继服务器）
+services:
+  hbbs:
+    container_name: yb-hbbs
+    image: rustdesk/rustdesk-server:latest
+    command: hbbs -k _
+    volumes:
+      - ./data:/root
+    network_mode: host
+    depends_on:
+      - hbbr
+    restart: unless-stopped
+
+  hbbr:
+    container_name: yb-hbbr
+    image: rustdesk/rustdesk-server:latest
+    command: hbbr -k _
+    volumes:
+      - ./data:/root
+    network_mode: host
+    restart: unless-stopped
