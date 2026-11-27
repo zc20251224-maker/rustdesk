@@ -28,9 +28,13 @@ def path(*p):
 
 def patch(rel, pairs, required=True):
     f = path(rel)
-    s = open(f, encoding="utf-8").read()
+    with open(f, encoding="utf-8", newline="") as fh:
+        s = fh.read()
     orig = s
+    crlf = "\r\n" in s
     for old, new in pairs:
+        if crlf and isinstance(old, str):
+            old, new = old.replace("\n", "\r\n"), new.replace("\n", "\r\n")
         if isinstance(old, re.Pattern):
             s, n = old.subn(new, s)
         else:
@@ -44,6 +48,11 @@ def patch(rel, pairs, required=True):
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8")
+        except Exception:
+            pass
     cfg = "libs/hbb_common/src/config.rs"
     if not os.path.exists(path(cfg)):
         sys.exit("[branding] 缺少 libs/hbb_common，请先 git submodule update --init --recursive")
